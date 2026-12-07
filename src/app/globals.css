@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+:root {
+  --background: #070707;
+  --foreground: #f4f1ea;
+  --muted: #9a958c;
+  --silver: #c8c2b6;
+  --champagne: #b8925a;
+  --card: #111111;
+  --border: rgba(200, 194, 182, 0.18);
+  --glow: rgba(212, 175, 122, 0.22);
+  --surface-light: #f3efe6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-silver: var(--silver);
+  --color-champagne: var(--champagne);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --font-sans: var(--font-heebo);
+  --font-serif: var(--font-cormorant);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-heebo), system-ui, sans-serif;
+}
+
+::selection {
+  background: rgba(212, 175, 122, 0.35);
+  color: #fff;
+}
+
+.font-display {
+  font-family: var(--font-cormorant), Georgia, serif;
+  letter-spacing: 0.08em;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.hero-gradient {
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 40%, rgba(212, 175, 122, 0.12), transparent 55%),
+    linear-gradient(180deg, rgba(7, 7, 7, 0.35) 0%, rgba(7, 7, 7, 0.75) 55%, #070707 100%);
+}
+
+/* Light neon blue / red veil — keep showroom dark & readable */
+.hero-gradient-neon {
+  background:
+    radial-gradient(ellipse 45% 40% at 12% 50%, rgba(60, 120, 255, 0.14), transparent 65%),
+    radial-gradient(ellipse 42% 38% at 88% 42%, rgba(220, 40, 70, 0.12), transparent 65%),
+    linear-gradient(180deg, rgba(3, 4, 10, 0.25) 0%, rgba(4, 4, 8, 0.45) 50%, #070707 100%);
+}
+
+.section-fade {
+  animation: fade-up 0.8s ease-out both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.glass {
+  background: rgba(10, 10, 10, 0.72);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.card-glow:hover {
+  box-shadow: 0 0 0 1px rgba(212, 175, 122, 0.35), 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Light band — flips text/card tokens for children */
+.section-light {
+  --background: #fffdf8;
+  --foreground: #1c1917;
+  --muted: #6f6a62;
+  --silver: #3f3a34;
+  --card: #ffffff;
+  --border: rgba(28, 25, 23, 0.1);
+  --champagne: #9a7340;
+  background: var(--surface-light);
+  color: var(--foreground);
+}
+
+.section-light .card-glow:hover {
+  box-shadow: 0 0 0 1px rgba(154, 115, 64, 0.35), 0 20px 40px rgba(28, 25, 23, 0.08);
+}
