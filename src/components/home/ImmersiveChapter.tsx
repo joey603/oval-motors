@@ -63,13 +63,22 @@ export function ImmersiveChapter({
     let lastUi = 0;
 
     const onMeta = () => {
-      setReady(true);
-      // Warm decoder a bit for scrubbing
-      try {
-        video.currentTime = 0.001;
-      } catch {
-        /* ignore */
-      }
+      // Safari/iOS often stays black until play() has run once on a muted video.
+      const warm = async () => {
+        try {
+          await video.play();
+          video.pause();
+        } catch {
+          /* autoplay may be blocked — still show first frame if possible */
+        }
+        try {
+          video.currentTime = 0.001;
+        } catch {
+          /* ignore */
+        }
+        setReady(true);
+      };
+      void warm();
     };
     if (video.readyState >= 1) onMeta();
     video.addEventListener("loadedmetadata", onMeta);
@@ -163,22 +172,14 @@ export function ImmersiveChapter({
             transform: `scale(${isDesktop ? scale : 1})`,
             opacity: ready ? 1 : 0,
             transition: "opacity 0.5s ease",
-            // Mobile: dissolve the square studio light into black (Safari needs -webkit-)
-            ...(isDesktop
-              ? {}
-              : {
-                  WebkitMaskImage:
-                    "radial-gradient(ellipse 82% 76% at 50% 46%, #000 24%, #000 48%, transparent 78%)",
-                  maskImage:
-                    "radial-gradient(ellipse 82% 76% at 50% 46%, #000 24%, #000 48%, transparent 78%)",
-                }),
           }}
-          src={videoSrc}
           muted
           playsInline
           preload="auto"
           aria-hidden
-        />
+        >
+          <source src={videoSrc} type="video/mp4" />
+        </video>
 
         {/* Mobile: soft oval matte on the 4:3 frame (no hard square edges) */}
         <div
