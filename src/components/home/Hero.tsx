@@ -2,12 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { OvalLogo } from "@/components/brand/OvalLogo";
 import { site } from "@/data/site";
+import { asset } from "@/lib/asset";
 
 export function Hero() {
   return (
     <section className="relative flex min-h-[100svh] items-end overflow-hidden">
       <Image
-        src="/hero/hero-showroom-v2.jpg"
+        src={asset("/hero/hero-showroom-v2.jpg")}
         alt={site.brandFull}
         fill
         priority

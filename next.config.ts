@@ -8,6 +8,7 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const nextConfig: NextConfig = {
   output: "export",
   basePath,
+  assetPrefix: basePath || undefined,
   trailingSlash: true,
   images: {
     unoptimized: true,

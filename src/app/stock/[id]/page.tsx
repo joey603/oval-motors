@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { whatsappUrl } from "@/data/site";
 import { formatKm, formatPrice, getVehicle, vehicles } from "@/data/vehicles";
+import { asset } from "@/lib/asset";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -40,7 +41,7 @@ export default async function VehiclePage({ params }: Props) {
         <div className="space-y-4">
           <div className="relative aspect-[16/11] overflow-hidden rounded-3xl border border-border">
             <Image
-              src={vehicle.images[0]}
+              src={asset(vehicle.images[0])}
               alt={`${vehicle.brand} ${vehicle.model}`}
               fill
               priority
@@ -51,7 +52,7 @@ export default async function VehiclePage({ params }: Props) {
           {vehicle.images[1] && (
             <div className="relative aspect-[16/11] overflow-hidden rounded-3xl border border-border">
               <Image
-                src={vehicle.images[1]}
+                src={asset(vehicle.images[1])}
                 alt={`${vehicle.brand} ${vehicle.model} detail`}
                 fill
                 className="object-cover"

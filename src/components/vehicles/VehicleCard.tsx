@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatKm, formatPrice } from "@/data/vehicles";
+import { asset } from "@/lib/asset";
 import type { Vehicle } from "@/lib/types";
 
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
@@ -11,7 +12,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
     >
       <div className="relative aspect-[16/10] overflow-hidden sm:aspect-[16/9]">
         <Image
-          src={vehicle.images[0]}
+          src={asset(vehicle.images[0])}
           alt={`${vehicle.brand} ${vehicle.model}`}
           fill
           className="object-cover transition duration-700 group-hover:scale-105"
