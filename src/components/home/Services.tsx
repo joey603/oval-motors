@@ -11,6 +11,8 @@ const chapters = [
     endAt: 4.15,
     ctaLabel: "לצפייה במלאי",
     ctaHref: "/stock",
+    desktopZoomOut: true,
+    objectPosition: "48% 42%",
   },
   {
     index: "02",
@@ -19,6 +21,7 @@ const chapters = [
     videoSrc: asset("/videos/chapter-01-aww-hq.mp4"),
     ctaLabel: "דברו עם מיכאל",
     ctaHref: "/contact",
+    objectPosition: "50% 45%",
   },
   {
     index: "03",
@@ -30,6 +33,9 @@ const chapters = [
     ctaLabel: "רוצים למכור רכב?",
     ctaHref: "/sell",
     softDesktopVignette: true,
+    desktopZoomOut: true,
+    // Shift up: less empty headroom, car higher in frame
+    objectPosition: "46% 58%",
   },
 ];
 
