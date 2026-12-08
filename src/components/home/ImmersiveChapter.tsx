@@ -17,6 +17,8 @@ type ImmersiveChapterProps = {
   desktopZoomOut?: boolean;
   /** CSS object-position to recenter the car in frame (e.g. "42% 45%") */
   objectPosition?: string;
+  /** Extra bottom fade to hide baked-in video UI (toolbar) without covering the car */
+  maskVideoChrome?: boolean;
 };
 
 function clamp(n: number, min = 0, max = 1) {
@@ -40,6 +42,7 @@ export function ImmersiveChapter({
   softDesktopVignette = false,
   desktopZoomOut = false,
   objectPosition = "50% 45%",
+  maskVideoChrome = false,
 }: ImmersiveChapterProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -170,6 +173,8 @@ export function ImmersiveChapter({
   const desktopFade = softDesktopVignette ? 0.55 : 0.85;
   // Same RGB as --background (#070707)
   const ink = "7, 7, 7";
+  // Ch.03: dim bright studio wash at the start, ease off as scrub progresses
+  const studioDim = maskVideoChrome ? 0.16 + (1 - progress) * 0.14 : 0;
 
   return (
     <section
@@ -209,7 +214,17 @@ export function ImmersiveChapter({
                 linear-gradient(180deg, rgb(${ink}) 0%, rgba(${ink},0.85) 8%, rgba(${ink},0.4) 22%, transparent 36%, transparent 58%, rgba(${ink},0.45) 74%, rgba(${ink},0.9) 88%, rgb(${ink}) 100%)
               `,
             }}
-          />
+          >
+            {/* Ch.03: hide Otherlife toolbar under the car only */}
+            {maskVideoChrome ? (
+              <div
+                className="absolute inset-x-0 bottom-0 h-[22%]"
+                style={{
+                  background: `linear-gradient(to top, rgb(${ink}) 0%, rgb(${ink}) 35%, rgba(${ink},0.75) 62%, rgba(${ink},0.25) 82%, transparent 100%)`,
+                }}
+              />
+            ) : null}
+          </div>
         </div>
 
         {/* Desktop: soft full-bleed veil (no framed letterbox) */}
@@ -224,6 +239,17 @@ export function ImmersiveChapter({
           }}
         />
 
+        {/* Ch.03: soften bright studio at the start (all sizes) */}
+        {maskVideoChrome ? (
+          <div
+            className="pointer-events-none absolute inset-0 z-[1]"
+            aria-hidden
+            style={{
+              background: `radial-gradient(ellipse 70% 60% at 50% 42%, rgba(${ink},${studioDim}) 0%, rgba(${ink},${studioDim * 0.55}) 55%, transparent 78%)`,
+            }}
+          />
+        ) : null}
+
         {/* Mobile ambient — extend fade into letterbox so top/bottom demarcation disappears */}
         <div
           className="pointer-events-none absolute inset-0 z-[1] md:hidden"
@@ -236,9 +262,20 @@ export function ImmersiveChapter({
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] hidden h-[14vh] bg-gradient-to-t from-background via-background/50 to-transparent md:block"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-[1] hidden bg-gradient-to-t from-background via-background/50 to-transparent md:block ${maskVideoChrome ? "h-[11vh]" : "h-[14vh]"}`}
           aria-hidden
         />
+
+        {/* Desktop ch.03: extra low strip — masks video buttons, stays under the car */}
+        {maskVideoChrome ? (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] hidden h-[16vh] md:block"
+            aria-hidden
+            style={{
+              background: `linear-gradient(to top, rgb(${ink}) 0%, rgb(${ink}) 28%, rgba(${ink},0.85) 52%, rgba(${ink},0.35) 72%, transparent 100%)`,
+            }}
+          />
+        ) : null}
 
         <div className="absolute start-5 top-1/2 z-20 hidden h-44 w-px -translate-y-1/2 bg-white/12 md:start-8 md:block">
           <div

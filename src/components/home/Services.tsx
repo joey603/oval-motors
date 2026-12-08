@@ -36,6 +36,7 @@ const chapters = [
     desktopZoomOut: true,
     // Shift up: less empty headroom, car higher in frame
     objectPosition: "46% 58%",
+    maskVideoChrome: true,
   },
 ];
 
