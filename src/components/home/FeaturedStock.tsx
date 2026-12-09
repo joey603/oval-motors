@@ -6,7 +6,7 @@ export function FeaturedStock() {
   const featured = getFeaturedVehicles(4);
 
   return (
-    <section className="relative overflow-hidden border-t border-border bg-[#0a0a0a]">
+    <section className="relative snap-start overflow-hidden border-t border-border bg-[#0a0a0a]">
       <div
         className="pointer-events-none absolute inset-0"
         aria-hidden

@@ -9,6 +9,8 @@ type ImmersiveChapterProps = {
   videoSrc: string;
   ctaLabel?: string;
   ctaHref?: string;
+  /** Start scrub at this time (seconds) — skip earlier camera move */
+  startAt?: number;
   /** Cap scrub at this time (seconds) — e.g. freeze on door open */
   endAt?: number;
   /** Desktop only: slightly lighter vignette around the car */
@@ -38,6 +40,7 @@ export function ImmersiveChapter({
   videoSrc,
   ctaLabel,
   ctaHref,
+  startAt,
   endAt,
   softDesktopVignette = false,
   desktopZoomOut = false,
@@ -71,6 +74,9 @@ export function ImmersiveChapter({
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let lastUi = 0;
 
+    const initialTime =
+      typeof startAt === "number" && startAt > 0 ? startAt : 0.001;
+
     const onMeta = () => {
       // Safari/iOS often stays black until play() has run once on a muted video.
       const warm = async () => {
@@ -81,7 +87,9 @@ export function ImmersiveChapter({
           /* autoplay may be blocked — still show first frame if possible */
         }
         try {
-          video.currentTime = 0.001;
+          video.currentTime = initialTime;
+          smoothTimeRef.current = initialTime;
+          targetTimeRef.current = initialTime;
         } catch {
           /* ignore */
         }
@@ -115,17 +123,24 @@ export function ImmersiveChapter({
         setProgress(p);
       }
 
-      const inView = section.getBoundingClientRect().bottom > 0 && section.getBoundingClientRect().top < window.innerHeight;
+      const inView =
+        section.getBoundingClientRect().bottom > 0 &&
+        section.getBoundingClientRect().top < window.innerHeight;
 
       if (!reduceMotion && inView && video.duration && Number.isFinite(video.duration)) {
         if (!video.paused) video.pause();
 
         const full = Math.max(0, video.duration - 0.05);
-        const duration =
+        const start =
+          typeof startAt === "number" && startAt > 0
+            ? Math.min(startAt, full)
+            : 0;
+        const end =
           typeof endAt === "number" && endAt > 0
             ? Math.min(full, endAt)
             : full;
-        targetTimeRef.current = p * duration;
+        const span = Math.max(0.05, end - start);
+        targetTimeRef.current = start + p * span;
 
         // Hydraulic lerp toward target (smooth even if scroll jumps)
         const current = smoothTimeRef.current;
@@ -156,7 +171,7 @@ export function ImmersiveChapter({
       video.removeEventListener("loadedmetadata", onMeta);
       video.removeEventListener("seeked", onSeeked);
     };
-  }, [endAt]);
+  }, [startAt, endAt]);
 
   const reveal = Math.sin(clamp((progress - 0.05) / 0.55) * Math.PI);
   const opacity = 0.12 + reveal * 0.88;

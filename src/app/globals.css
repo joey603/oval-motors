@@ -66,6 +66,26 @@ body {
     linear-gradient(180deg, rgba(3, 4, 10, 0.25) 0%, rgba(4, 4, 8, 0.45) 50%, #070707 100%);
 }
 
+/* Full-bleed hero end CTAs — tinted glass panels */
+.hero-end-cta {
+  background: linear-gradient(
+    90deg,
+    var(--cta-wash) 0%,
+    rgba(7, 7, 7, 0.42) 42%,
+    rgba(7, 7, 7, 0.28) 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.hero-end-cta:hover {
+  background: linear-gradient(
+    90deg,
+    var(--cta-hover) 0%,
+    rgba(7, 7, 7, 0.5) 48%,
+    rgba(7, 7, 7, 0.32) 100%
+  );
+}
+
 .section-fade {
   animation: fade-up 0.8s ease-out both;
 }
