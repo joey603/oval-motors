@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { OvalLogo } from "@/components/brand/OvalLogo";
+import { PageShell } from "@/components/layout/PageShell";
 import { site, whatsappUrl } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export default function ContactPage() {
   const mapsQuery = encodeURIComponent(`${site.address} ${site.city}`);
 
   return (
-    <div className="section-light min-h-screen pt-28">
+    <PageShell>
       <div className="mx-auto max-w-7xl px-5 pb-24 md:px-8">
         <p className="mb-3 text-xs tracking-[0.3em] text-champagne uppercase">
           צור קשר
@@ -20,7 +21,7 @@ export default function ContactPage() {
         </h1>
 
         <div className="grid gap-8 lg:grid-cols-2">
-          <div className="space-y-6 rounded-3xl border border-border bg-card p-8 shadow-sm md:p-10">
+          <div className="space-y-6 rounded-3xl border border-border bg-card/70 p-8 md:p-10">
             <div>
               <h2 className="text-sm text-muted">איש קשר</h2>
               <p className="mt-2 text-2xl font-medium text-foreground">
@@ -82,17 +83,17 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="relative min-h-[360px] overflow-hidden rounded-3xl border border-border bg-[#111]">
+          <div className="relative min-h-[360px] overflow-hidden rounded-3xl border border-border bg-card">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(212,175,122,0.18),transparent_50%)]" />
             <div className="relative flex h-full min-h-[360px] flex-col items-center justify-center p-8 text-center">
               <OvalLogo size="lg" showTagline />
-              <p className="mt-8 max-w-sm text-sm leading-7 text-[#9a958c]">
+              <p className="mt-8 max-w-sm text-sm leading-7 text-muted">
                 מוזמנים להגיע לאגוז 25 באשדוד — או לכתוב קודם בוואטסאפ ונקבע פגישה.
               </p>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }

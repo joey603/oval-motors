@@ -6,20 +6,8 @@ export function FeaturedStock() {
   const featured = getFeaturedVehicles(4);
 
   return (
-    <section className="relative snap-start overflow-hidden border-t border-border bg-[#0a0a0a]">
-      <div
-        className="pointer-events-none absolute inset-0"
-        aria-hidden
-        style={{
-          background: `
-            radial-gradient(ellipse 55% 45% at 8% 35%, rgba(55, 110, 255, 0.11), transparent 62%),
-            radial-gradient(ellipse 50% 42% at 92% 55%, rgba(220, 40, 70, 0.1), transparent 60%),
-            radial-gradient(ellipse 40% 30% at 50% 0%, rgba(184, 146, 90, 0.05), transparent 55%),
-            radial-gradient(ellipse 35% 28% at 70% 100%, rgba(40, 90, 220, 0.06), transparent 50%),
-            radial-gradient(ellipse 30% 25% at 25% 95%, rgba(200, 35, 60, 0.05), transparent 50%)
-          `,
-        }}
-      />
+    <section className="section-stock relative snap-start overflow-hidden border-t border-border">
+      <div className="section-stock-glow pointer-events-none absolute inset-0" aria-hidden />
       <div className="relative mx-auto max-w-7xl px-5 py-24 md:px-8 md:py-32">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
           <div>

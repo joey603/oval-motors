@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OvalLogo } from "@/components/brand/OvalLogo";
+import { PageShell } from "@/components/layout/PageShell";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -24,42 +25,38 @@ const steps = [
 
 export default function AboutPage() {
   return (
-    <div>
-      <section className="pt-28">
-        <div className="mx-auto max-w-7xl px-5 pb-16 md:px-8 md:pb-24">
-          <p className="mb-3 text-xs tracking-[0.3em] text-champagne uppercase">אודות</p>
-          <OvalLogo size="lg" showTagline className="!text-start" />
-          <p className="mt-8 max-w-2xl text-lg leading-9 text-muted">
-            {site.legalName} פועלת מאשדוד עם דגש על רכבי יוקרה נבחרים וחוויית שירות
-            אישית. אנחנו לא מציפים אתכם במלאי אינסופי — אנחנו מציגים רכבים שבאמת
-            היינו ממליצים לחברים.
-          </p>
-        </div>
-      </section>
+    <PageShell>
+      <div className="mx-auto max-w-7xl px-5 pb-16 md:px-8 md:pb-24">
+        <p className="mb-3 text-xs tracking-[0.3em] text-champagne uppercase">אודות</p>
+        <OvalLogo size="lg" showTagline className="!text-start" />
+        <p className="mt-8 max-w-2xl text-lg leading-9 text-muted">
+          {site.legalName} פועלת מאשדוד עם דגש על רכבי יוקרה נבחרים וחוויית שירות
+          אישית. אנחנו לא מציפים אתכם במלאי אינסופי — אנחנו מציגים רכבים שבאמת
+          היינו ממליצים לחברים.
+        </p>
+      </div>
 
-      <section className="section-light">
-        <div className="mx-auto max-w-7xl px-5 py-20 md:px-8">
-          <h2 className="font-display mb-12 text-4xl tracking-wide text-foreground">
-            איך זה עובד
-          </h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            {steps.map((step, i) => (
-              <article
-                key={step.title}
-                className="rounded-2xl border border-border bg-card p-8 shadow-sm"
-              >
-                <div className="mb-5 font-display text-3xl text-champagne/80">
-                  0{i + 1}
-                </div>
-                <h3 className="mb-3 text-xl text-foreground">{step.title}</h3>
-                <p className="text-sm leading-7 text-muted">{step.text}</p>
-              </article>
-            ))}
-          </div>
+      <div className="mx-auto max-w-7xl px-5 pb-20 md:px-8">
+        <h2 className="font-display mb-12 text-4xl tracking-wide text-foreground">
+          איך זה עובד
+        </h2>
+        <div className="grid gap-6 md:grid-cols-3">
+          {steps.map((step, i) => (
+            <article
+              key={step.title}
+              className="rounded-2xl border border-border bg-card/70 p-8"
+            >
+              <div className="mb-5 font-display text-3xl text-champagne/80">
+                0{i + 1}
+              </div>
+              <h3 className="mb-3 text-xl text-foreground">{step.title}</h3>
+              <p className="text-sm leading-7 text-muted">{step.text}</p>
+            </article>
+          ))}
         </div>
-      </section>
+      </div>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 md:px-8">
+      <div className="mx-auto max-w-7xl px-5 pb-24 md:px-8">
         <div className="rounded-3xl border border-border bg-gradient-to-l from-champagne/10 to-transparent p-10 md:p-14">
           <h2 className="font-display text-3xl md:text-4xl">רוצים להצטרף למלאי?</h2>
           <p className="mt-4 max-w-xl text-muted">
@@ -81,7 +78,7 @@ export default function AboutPage() {
             </Link>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </PageShell>
   );
 }

@@ -3,8 +3,9 @@ import { site } from "@/data/site";
 
 export function AboutTeaser() {
   return (
-    <section className="section-light">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 md:grid-cols-2 md:px-8 md:py-32">
+    <section className="section-stock relative overflow-hidden">
+      <div className="section-stock-glow pointer-events-none absolute inset-0" aria-hidden />
+      <div className="relative mx-auto grid max-w-7xl gap-12 px-5 py-24 md:grid-cols-2 md:px-8 md:py-32">
         <div>
           <p className="mb-3 text-xs tracking-[0.3em] text-champagne uppercase">מי אנחנו</p>
           <h2 className="font-display text-4xl tracking-wide text-foreground md:text-5xl">

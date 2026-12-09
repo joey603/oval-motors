@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageShell } from "@/components/layout/PageShell";
 import { SellForm } from "@/components/sell/SellForm";
 
 export const metadata: Metadata = {
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function SellPage() {
   return (
-    <div className="section-light min-h-screen pt-28">
+    <PageShell>
       <div className="mx-auto max-w-7xl px-5 pb-24 md:px-8">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
@@ -39,6 +40,6 @@ export default function SellPage() {
           <SellForm />
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }
