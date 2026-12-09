@@ -10,9 +10,16 @@ function clamp(n: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, n));
 }
 
-/** Scroll map: intro text → video → full-bleed CTAs */
-const TEXT_END = 0.28;
+function easeInOut(t: number) {
+  const x = clamp(t);
+  return x * x * (3 - 2 * x);
+}
+
+/** Timeline within one gesture: text out → video → CTAs */
+const TEXT_END = 0.18;
 const CTA_START = 0.72;
+/** Duration of the full hero sequence after one scroll */
+const ANIM_MS = 3400;
 
 const ctaTone = {
   accent: "#b8925a",
@@ -26,21 +33,18 @@ const endActions = [
     href: "/sell",
     label: "רכישת רכב",
     sub: "נבדוק ונציע הצעה הוגנת",
-    index: "01",
     ...ctaTone,
   },
   {
     href: "/stock",
     label: "מכירת רכב",
     sub: "מלאי יוקרה נבחר",
-    index: "02",
     ...ctaTone,
   },
   {
     href: "/contact",
     label: "קביעת פגישה",
     sub: "שיחה עם מיכאל",
-    index: "03",
     ...ctaTone,
   },
 ] as const;
@@ -48,9 +52,15 @@ const endActions = [
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const smoothTimeRef = useRef(0);
+  const progressRef = useRef(0);
+  const animatingRef = useRef(false);
+  const animFromRef = useRef(0);
+  const animToRef = useRef(0);
+  const animStartRef = useRef(0);
   const seekingRef = useRef(false);
+  const smoothTimeRef = useRef(0);
   const rafRef = useRef(0);
+  const touchYRef = useRef<number | null>(null);
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
 
@@ -61,6 +71,7 @@ export function Hero() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let lastUi = 0;
+    let lastSeek = 0;
 
     const warm = async () => {
       try {
@@ -89,44 +100,111 @@ export function Hero() {
     };
     video.addEventListener("seeked", onSeeked);
 
-    const readProgress = () => {
-      const rect = section.getBoundingClientRect();
-      const total = Math.max(1, section.offsetHeight - window.innerHeight);
-      return clamp(-rect.top / total);
-    };
+    // Lock page scroll until the CTA buttons are fully shown
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyTouch = document.body.style.touchAction;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
 
-    const tick = () => {
-      const p = readProgress();
-      const now = performance.now();
-      if (now - lastUi > 32) {
-        lastUi = now;
-        setProgress(p);
+    const buttonsUnlocked = () => progressRef.current >= 0.98;
+
+    const runTo = (to: 0 | 1) => {
+      if (animatingRef.current) return;
+      if (Math.abs(progressRef.current - to) < 0.01) return;
+      // Screen stays locked forward-only until buttons appear
+      if (to === 0 && !buttonsUnlocked()) return;
+
+      if (reduceMotion) {
+        progressRef.current = to;
+        setProgress(to);
+        return;
       }
 
-      const inView =
-        section.getBoundingClientRect().bottom > 0 &&
-        section.getBoundingClientRect().top < window.innerHeight;
+      animatingRef.current = true;
+      animFromRef.current = progressRef.current;
+      animToRef.current = to;
+      animStartRef.current = performance.now();
+    };
 
-      if (!reduceMotion && inView && video.duration && Number.isFinite(video.duration)) {
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (Math.abs(e.deltaY) < 4) return;
+      if (animatingRef.current) return;
+      if (e.deltaY > 0) runTo(1);
+      else if (buttonsUnlocked()) runTo(0);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      e.preventDefault();
+      if (touchYRef.current == null) return;
+      const y = e.touches[0]?.clientY;
+      if (y == null) return;
+      const dy = touchYRef.current - y;
+      if (Math.abs(dy) < 28) return;
+      touchYRef.current = null;
+      if (animatingRef.current) return;
+      if (dy > 0) runTo(1);
+      else if (buttonsUnlocked()) runTo(0);
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault();
+        runTo(1);
+      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+        e.preventDefault();
+        if (buttonsUnlocked()) runTo(0);
+      }
+    };
+
+    // Capture on window so nothing can scroll the page away
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true, capture: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false, capture: true });
+    window.addEventListener("keydown", onKey, { capture: true });
+
+    const tick = (now: number) => {
+      if (animatingRef.current) {
+        const t = clamp((now - animStartRef.current) / ANIM_MS);
+        const p =
+          animFromRef.current +
+          (animToRef.current - animFromRef.current) * easeInOut(t);
+        progressRef.current = p;
+        if (t >= 1) {
+          progressRef.current = animToRef.current;
+          animatingRef.current = false;
+        }
+      }
+
+      if (now - lastUi > 32) {
+        lastUi = now;
+        setProgress(progressRef.current);
+      }
+
+      const p = progressRef.current;
+      if (video.duration && Number.isFinite(video.duration)) {
         if (!video.paused) video.pause();
-
         const full = Math.max(0, video.duration - 0.05);
         let target = 0;
         if (p > TEXT_END) {
-          // Video finishes around CTA_START so end frame holds under the buttons
           const t = clamp((p - TEXT_END) / (CTA_START - TEXT_END));
-          const eased = t * t * (3 - 2 * t);
-          target = eased * full;
+          target = easeInOut(t) * full;
         }
-
-        const current = smoothTimeRef.current;
-        const delta = target - current;
-        const alpha = Math.abs(delta) > 0.25 ? 0.3 : 0.2;
-        const next = current + delta * alpha;
+        const next = smoothTimeRef.current + (target - smoothTimeRef.current) * 0.35;
         smoothTimeRef.current = next;
-
-        if (!seekingRef.current && Math.abs(video.currentTime - next) > 0.012) {
+        if (
+          !seekingRef.current &&
+          Math.abs(video.currentTime - next) > 0.02 &&
+          now - lastSeek > 24
+        ) {
           seekingRef.current = true;
+          lastSeek = now;
           try {
             video.currentTime = next;
           } catch {
@@ -137,13 +215,19 @@ export function Hero() {
 
       rafRef.current = requestAnimationFrame(tick);
     };
-
     rafRef.current = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafRef.current);
       video.removeEventListener("loadedmetadata", onMeta);
       video.removeEventListener("seeked", onSeeked);
+      window.removeEventListener("wheel", onWheel, true);
+      window.removeEventListener("touchstart", onTouchStart, true);
+      window.removeEventListener("touchmove", onTouchMove, true);
+      window.removeEventListener("keydown", onKey, true);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.touchAction = prevBodyTouch;
     };
   }, []);
 
@@ -153,22 +237,32 @@ export function Hero() {
   const textPointer = textOpacity < 0.08 ? "none" : "auto";
   const veil = 0.22 + (1 - textOpacity) * 0.12;
 
-  const ctaT = clamp((progress - CTA_START) / (1 - CTA_START));
+  // Soft blur ramp (not sudden): starts mid-sequence, peaks with CTAs
+  const blurT = easeInOut(clamp((progress - 0.35) / 0.55));
+  const videoBlur = blurT * 14;
+  const videoBright = 1 - blurT * 0.22;
+
+  const ctaRaw = clamp((progress - CTA_START) / (1 - CTA_START));
+  const ctaT = easeInOut(ctaRaw);
   const ctaOpacity = ctaT;
-  const ctaY = (1 - ctaT) * 36;
+  const ctaY = (1 - ctaT) * 48;
   const ctaPointer = ctaOpacity < 0.12 ? "none" : "auto";
 
   return (
     <section
       ref={sectionRef}
-      className="relative h-[260vh]"
+      className="fixed inset-0 z-40 h-[100svh] overflow-hidden overscroll-none"
       aria-label={site.brandFull}
     >
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-background">
+      <div className="absolute inset-0 overflow-hidden bg-background">
         <video
           ref={videoRef}
-          className="absolute inset-0 h-full w-full object-cover object-[50%_45%]"
-          style={{ opacity: ready ? 1 : 0, transition: "opacity 0.45s ease" }}
+          className="absolute inset-0 h-full w-full scale-105 object-cover object-[50%_45%] will-change-[filter]"
+          style={{
+            opacity: ready ? 1 : 0,
+            filter: `blur(${videoBlur}px) brightness(${videoBright})`,
+            transition: ready ? "opacity 0.45s ease" : undefined,
+          }}
           muted
           playsInline
           preload="auto"
@@ -189,7 +283,6 @@ export function Hero() {
           aria-hidden
         />
 
-        {/* Intro copy — fades on early scroll */}
         <div
           className="relative z-10 mx-auto flex h-full w-full max-w-7xl items-end px-5 pb-24 pt-40 md:px-8 md:pb-32"
           style={{
@@ -219,27 +312,29 @@ export function Hero() {
           </span>
         </div>
 
-        {/* End of hero — 3 tinted glass panels filling the viewport */}
         <nav
           className="absolute inset-0 z-20 flex h-full w-full flex-col"
           style={{
             opacity: ctaOpacity,
             transform: `translate3d(0, ${ctaY}px, 0)`,
             pointerEvents: ctaPointer,
+            backdropFilter: ctaT > 0.02 ? `blur(${ctaT * 8}px)` : undefined,
+            WebkitBackdropFilter: ctaT > 0.02 ? `blur(${ctaT * 8}px)` : undefined,
           }}
           aria-label="פעולות ראשיות"
         >
           {endActions.map((action, i) => {
-            const reveal = clamp((ctaT - i * 0.1) / 0.5);
+            // Longer stagger so buttons don't pop in together
+            const reveal = easeInOut(clamp((ctaT - i * 0.18) / 0.55));
             return (
               <Link
                 key={action.href}
                 href={action.href}
-                className="hero-end-cta group relative flex min-h-0 flex-1 w-full items-center justify-between gap-6 overflow-hidden border-t px-5 transition-transform duration-300 first:border-t-0 md:px-12 lg:px-16"
+                className="hero-end-cta group relative flex min-h-0 flex-1 w-full items-center justify-between gap-6 overflow-hidden border-t px-5 first:border-t-0 md:px-12 lg:px-16"
                 style={
                   {
                     opacity: reveal,
-                    transform: `translate3d(0, ${(1 - reveal) * 24}px, 0)`,
+                    transform: `translate3d(0, ${(1 - reveal) * 36}px, 0)`,
                     borderColor: action.line,
                     "--cta-wash": action.wash,
                     "--cta-hover": action.hover,
@@ -247,7 +342,6 @@ export function Hero() {
                   } as CSSProperties
                 }
               >
-                {/* Accent bar */}
                 <span
                   aria-hidden
                   className="absolute inset-y-0 start-0 w-[3px] transition-[width,box-shadow] duration-300 group-hover:w-1.5"
@@ -256,30 +350,21 @@ export function Hero() {
                     boxShadow: `0 0 18px ${action.accent}`,
                   }}
                 />
-                {/* Soft glow blob — kept subtle on blue/red */}
                 <span
                   aria-hidden
                   className="pointer-events-none absolute -start-10 top-1/2 h-[120%] w-[36%] -translate-y-1/2 rounded-full opacity-28 blur-3xl transition-opacity duration-300 group-hover:opacity-42"
                   style={{ background: action.wash }}
                 />
 
-                <span className="relative z-[1] flex min-w-0 items-center gap-5 md:gap-8">
-                  <span
-                    className="font-display hidden text-4xl tabular-nums md:block md:text-5xl lg:text-6xl"
-                    style={{ color: action.accent, opacity: 0.55 }}
-                  >
-                    {action.index}
+                <span className="relative z-[1] flex min-w-0 flex-col gap-1.5 md:gap-2">
+                  <span className="font-display text-3xl tracking-wide text-foreground transition-colors duration-300 md:text-5xl lg:text-6xl group-hover:text-white">
+                    {action.label}
                   </span>
-                  <span className="flex min-w-0 flex-col gap-1.5 md:gap-2">
-                    <span className="font-display text-3xl tracking-wide text-foreground transition-colors duration-300 md:text-5xl lg:text-6xl group-hover:text-white">
-                      {action.label}
-                    </span>
-                    <span
-                      className="text-sm md:text-lg"
-                      style={{ color: "rgba(200,194,182,0.88)" }}
-                    >
-                      {action.sub}
-                    </span>
+                  <span
+                    className="text-sm md:text-lg"
+                    style={{ color: "rgba(200,194,182,0.88)" }}
+                  >
+                    {action.sub}
                   </span>
                 </span>
 
