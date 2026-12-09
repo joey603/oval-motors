@@ -67,6 +67,8 @@ export function Hero() {
   const animToRef = useRef(0);
   const animStartRef = useRef(0);
   const videoPlayingRef = useRef(false);
+  /** When Safari blocks play(), forward uses currentTime scrub instead */
+  const scrubFallbackRef = useRef(false);
   /** Frame time frozen when CTAs appear — reverse scrubs from here, never from video end */
   const freezeTimeRef = useRef(0);
   const lastSeekRef = useRef(0);
@@ -172,9 +174,52 @@ export function Hero() {
       }
     };
 
+    const seekTo = (time: number, now: number, minGap = 40) => {
+      if (now - lastSeekRef.current < minGap) return;
+      if (Math.abs(video.currentTime - time) < 0.045) return;
+      lastSeekRef.current = now;
+      try {
+        video.currentTime = time;
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const mappedForwardTime = (p: number, end: number) => {
+      if (p <= TEXT_END) return 0.001;
+      const t = clamp((p - TEXT_END) / (CTA_START - TEXT_END));
+      return easeInOut(t) * end;
+    };
+
     /**
-     * Forward: native play, then freeze on the current frame at CTAs (no seek → no jump).
-     * Reverse: scrub from that frozen time back to 0 (never jump to video end first).
+     * Must run in the same turn as wheel/touch — Safari blocks play() from rAF later.
+     */
+    const unlockPlayFromGesture = () => {
+      scrubFallbackRef.current = false;
+      video.muted = true;
+      video.playsInline = true;
+      video.defaultMuted = true;
+      const duration = video.duration;
+      if (duration && Number.isFinite(duration)) {
+        const end = Math.max(0.05, duration - 0.04);
+        const remainVid = Math.max(0.08, end - video.currentTime);
+        // Rough wall-clock until CTA_START under easeInOut(progress)
+        const remainMs = Math.max(400, CTA_START * ANIM_MS);
+        video.playbackRate = clamp(remainVid / (remainMs / 1000), 0.55, 2.2);
+      }
+      videoPlayingRef.current = true;
+      const playAttempt = video.play();
+      if (playAttempt !== undefined) {
+        playAttempt.catch(() => {
+          videoPlayingRef.current = false;
+          scrubFallbackRef.current = true;
+        });
+      }
+    };
+
+    /**
+     * Forward: play unlocked on gesture (or scrub fallback on Safari), freeze at CTAs.
+     * Reverse: scrub from frozen time back to 0.
      */
     const syncVideo = (p: number, now: number, forward: boolean) => {
       const duration = video.duration;
@@ -182,38 +227,38 @@ export function Hero() {
       const end = Math.max(0.05, duration - 0.04);
 
       if (forward && !reduceMotion) {
+        // Text phase: keep gesture-started playback alive (do not pause — Safari)
         if (p <= TEXT_END) {
-          freezeVideo();
-          if (video.currentTime > 0.05 && now - lastSeekRef.current > 48) {
-            lastSeekRef.current = now;
-            try {
-              video.currentTime = 0.001;
-            } catch {
-              /* ignore */
-            }
+          if (scrubFallbackRef.current) {
+            freezeVideo();
+            seekTo(0.001, now);
           }
           return;
         }
 
-        // Video band: play only — never seek while going forward
         if (p < CTA_START) {
           if (video.ended) {
             freezeVideo(true);
             return;
           }
-          if (video.paused || !videoPlayingRef.current) {
-            const remainMs = Math.max(280, (CTA_START - p) * ANIM_MS);
-            const remainVid = Math.max(0.08, end - video.currentTime);
-            video.playbackRate = clamp(remainVid / (remainMs / 1000), 0.7, 2.2);
-            videoPlayingRef.current = true;
-            void video.play().catch(() => {
-              videoPlayingRef.current = false;
-            });
+
+          // Safari blocked play(): scrub timeline instead
+          if (scrubFallbackRef.current || (video.paused && !videoPlayingRef.current)) {
+            scrubFallbackRef.current = true;
+            freezeVideo();
+            seekTo(mappedForwardTime(p, end), now, 32);
+            return;
+          }
+
+          // Native play path (Chrome / unlocked Safari)
+          if (video.paused) {
+            // Lost playback mid-flight — fall back to scrub rather than rAF play()
+            scrubFallbackRef.current = true;
+            seekTo(mappedForwardTime(p, end), now, 32);
           }
           return;
         }
 
-        // Buttons: freeze whatever frame is on screen
         freezeVideo(true);
         return;
       }
@@ -228,18 +273,10 @@ export function Hero() {
       const from = freezeTimeRef.current > 0.05 ? freezeTimeRef.current : video.currentTime;
       let target = 0;
       if (p > TEXT_END) {
-        // p=CTA_START → from, p=TEXT_END → 0
         const t = clamp((p - TEXT_END) / (CTA_START - TEXT_END));
         target = easeInOut(t) * from;
       }
-      if (Math.abs(video.currentTime - target) < 0.05) return;
-      if (now - lastSeekRef.current < 40) return;
-      lastSeekRef.current = now;
-      try {
-        video.currentTime = target;
-      } catch {
-        /* ignore */
-      }
+      seekTo(target, now, 40);
     };
 
     const runTo = (to: 0 | 1) => {
@@ -252,6 +289,13 @@ export function Hero() {
         paint(to);
         syncVideo(to, performance.now(), false);
         return;
+      }
+
+      // Safari: unlock media in the gesture call stack (wheel / touch / key)
+      if (to === 1) unlockPlayFromGesture();
+      else {
+        freezeVideo();
+        scrubFallbackRef.current = false;
       }
 
       animatingRef.current = true;
@@ -350,9 +394,12 @@ export function Hero() {
             transition: ready ? "opacity 0.45s ease" : undefined,
           }}
           muted
+          defaultMuted
           playsInline
           preload="auto"
           disableRemotePlayback
+          // Safari iOS / macOS: keep inline + muted for gesture unlock
+          {...{ "webkit-playsinline": "true", "x-webkit-airplay": "deny" }}
           aria-hidden
         >
           <source src={asset("/hero/three-cars-forward.mp4")} type="video/mp4" />
