@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageShell from "../components/layout/PageShell.astro";
+import OvalLogo from "../components/brand/OvalLogo.astro";
+import { site } from "../data/site";
+import { withBase } from "../lib/asset";
+
+const steps = [
+  {
+    title: "שיחה ראשונה",
+    text: "מבינים יחד מה אתם מחפשים — או מה תרצו למכור — בלי לחץ ובלי סיבובים.",
+  },
+  {
+    title: "הערכה ובחירה",
+    text: "אנחנו בודקים את הרכב / המלאי, מסבירים את המצב, ומציעים מסלול ברור.",
+  },
+  {
+    title: "כניסה למלאי / מסירה",
+    text: "רכבים שנרכשים מאנשים פרטיים יכולים להצטרף למלאי אחרי תיאום. רכישה מסתיימת בליווי מלא.",
+  },
+];
+---
+
+<BaseLayout title={`אודות · ${site.brandFull}`}>
+  <PageShell>
+    <div class="mx-auto max-w-7xl px-5 pb-16 md:px-8 md:pb-24">
+      <p class="mb-3 text-xs tracking-[0.3em] text-champagne uppercase">אודות</p>
+      <OvalLogo size="lg" showTagline={true} class="!text-start" />
+      <p class="mt-8 max-w-2xl text-lg leading-9 text-muted">
+        {site.legalName} פועלת מאשדוד עם דגש על רכבי יוקרה נבחרים וחוויית שירות אישית. אנחנו
+        לא מציפים אתכם במלאי אינסופי — אנחנו מציגים רכבים שבאמת היינו ממליצים לחברים.
+      </p>
+    </div>
+
+    <div class="mx-auto max-w-7xl px-5 pb-20 md:px-8">
+      <h2 class="font-display mb-12 text-4xl tracking-wide text-foreground">איך זה עובד</h2>
+      <div class="grid gap-6 md:grid-cols-3">
+        {
+          steps.map((step, i) => (
+            <article class="rounded-2xl border border-border bg-card/70 p-8">
+              <div class="mb-5 font-display text-3xl text-champagne/80">0{i + 1}</div>
+              <h3 class="mb-3 text-xl text-foreground">{step.title}</h3>
+              <p class="text-sm leading-7 text-muted">{step.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-7xl px-5 pb-24 md:px-8">
+      <div class="rounded-3xl border border-border bg-gradient-to-l from-champagne/10 to-transparent p-10 md:p-14">
+        <h2 class="font-display text-3xl md:text-4xl">רוצים להצטרף למלאי?</h2>
+        <p class="mt-4 max-w-xl text-muted">
+          אם יש לכם רכב איכותי למכירה — פנו אלינו. אחרי שיחה והערכה נוכל לפרסם אותו באתר
+          שלנו ולחבר אתכם לקונים מתאימים.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <a
+            href={withBase("/sell/")}
+            class="rounded-full bg-champagne px-6 py-3 text-sm font-medium text-black"
+          >
+            מכירת רכב
+          </a>
+          <a
+            href={withBase("/stock/")}
+            class="rounded-full border border-silver/30 px-6 py-3 text-sm text-silver"
+          >
+            למלאי
+          </a>
+        </div>
+      </div>
+    </div>
+  </PageShell>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import OvalLogo from "../brand/OvalLogo.astro";
+import { navLinks, site } from "../../data/site";
+---
+
+<footer class="mt-auto border-t border-border bg-card">
+  <div class="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-3 md:px-8">
+    <div>
+      <OvalLogo size="md" class="!text-start" />
+      <p class="mt-4 text-sm text-muted">{site.tagline}</p>
+      <p class="mt-2 text-sm text-muted">{site.legalName}</p>
+    </div>
+
+    <div>
+      <h3 class="mb-4 text-xs tracking-[0.2em] text-champagne uppercase">ניווט</h3>
+      <ul class="space-y-2">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a href={link.href} class="text-sm text-silver/80 hover:text-champagne">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="mb-4 text-xs tracking-[0.2em] text-champagne uppercase">יצירת קשר</h3>
+      <p class="text-sm font-medium text-foreground">{site.contactName}</p>
+      <p class="mt-1 text-sm text-silver">
+        {site.address}, {site.city}
+      </p>
+      <a href={`tel:${site.phone}`} class="mt-2 block text-sm text-silver hover:text-champagne" dir="ltr">
+        {site.phoneDisplay}
+      </a>
+      <a
+        href={site.facebook}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-2 block text-sm text-muted hover:text-champagne"
+      >
+        Facebook
+      </a>
+    </div>
+  </div>
+  <div class="border-t border-border py-5 text-center text-xs text-muted">
+    © 2026 {site.brandFull}. כל הזכויות שמורות.
+  </div>
+</footer>

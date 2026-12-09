@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { OvalLogo } from "@/components/brand/OvalLogo";
 import { navLinks, site, whatsappUrl } from "@/data/site";
+import { withBase } from "@/lib/asset";
 
-export function Header() {
+export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -23,24 +23,24 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 md:px-8">
-        <Link
-          href="/"
+        <a
+          href={withBase("/")}
           onClick={() => setOpen(false)}
           aria-label={site.brandFull}
           className="inline-flex shrink-0"
         >
           <OvalLogo size="sm" />
-        </Link>
+        </a>
 
         <nav className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => (
-            <Link
+            <a
               key={link.href}
               href={link.href}
               className="text-sm text-silver/90 transition hover:text-champagne"
             >
               {link.label}
-            </Link>
+            </a>
           ))}
           <a
             href={whatsappUrl("שלום, אשמח לפרטים נוספים לגבי רכב")}
@@ -66,14 +66,14 @@ export function Header() {
         <div className="border-t border-border bg-background/95 px-5 py-6 md:hidden">
           <nav className="flex flex-col gap-4">
             {navLinks.map((link) => (
-              <Link
+              <a
                 key={link.href}
                 href={link.href}
                 className="text-lg text-silver"
                 onClick={() => setOpen(false)}
               >
                 {link.label}
-              </Link>
+              </a>
             ))}
             <a
               href={whatsappUrl("שלום, אשמח לפרטים נוספים לגבי רכב")}

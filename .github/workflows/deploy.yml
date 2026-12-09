@@ -30,18 +30,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build with Next.js
+      - name: Build with Astro
         env:
-          NEXT_PUBLIC_BASE_PATH: /oval-motors
+          PUBLIC_BASE_PATH: /oval-motors
         run: npm run build
 
       - name: Add .nojekyll
-        run: touch out/.nojekyll
+        run: touch dist/.nojekyll
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./out
+          path: ./dist
 
   deploy:
     environment:

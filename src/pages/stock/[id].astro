@@ -1,0 +1,95 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageShell from "../../components/layout/PageShell.astro";
+import { whatsappUrl } from "../../data/site";
+import { formatKm, formatPrice, getVehicle, vehicles } from "../../data/vehicles";
+import { asset, withBase } from "../../lib/asset";
+import { site } from "../../data/site";
+
+export function getStaticPaths() {
+  return vehicles.map((v) => ({ params: { id: v.id } }));
+}
+
+const { id } = Astro.params;
+const vehicle = getVehicle(id!);
+if (!vehicle) {
+  return Astro.redirect(withBase("/stock/"));
+}
+
+const message = `שלום, אני מעוניין/ת ב-${vehicle.brand} ${vehicle.model} ${vehicle.year}`;
+---
+
+<BaseLayout title={`${vehicle.brand} ${vehicle.model} · ${site.brandFull}`}>
+  <PageShell>
+    <div class="mx-auto max-w-7xl px-5 pb-24 md:px-8">
+      <a href={withBase("/stock/")} class="mb-8 inline-block text-sm text-muted hover:text-champagne">
+        ← חזרה למלאי
+      </a>
+
+      <div class="grid gap-10 lg:grid-cols-2">
+        <div class="space-y-4">
+          <div class="relative aspect-[16/11] overflow-hidden rounded-3xl border border-border">
+            <img
+              src={asset(vehicle.images[0])}
+              alt={`${vehicle.brand} ${vehicle.model}`}
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+          {
+            vehicle.images[1] && (
+              <div class="relative aspect-[16/11] overflow-hidden rounded-3xl border border-border">
+                <img
+                  src={asset(vehicle.images[1])}
+                  alt={`${vehicle.brand} ${vehicle.model} detail`}
+                  class="absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
+            )
+          }
+        </div>
+
+        <div>
+          <p class="text-xs tracking-[0.3em] text-champagne uppercase">
+            {vehicle.year} · {vehicle.color}
+          </p>
+          <h1 class="font-display mt-3 text-5xl tracking-wide md:text-6xl">
+            {vehicle.brand}
+            <span class="mt-2 block text-3xl text-silver md:text-4xl">
+              {vehicle.model}
+            </span>
+          </h1>
+          <p class="mt-6 text-3xl text-champagne">{formatPrice(vehicle.price)}</p>
+          <p class="mt-6 leading-8 text-muted">{vehicle.description}</p>
+
+          <dl class="mt-10 grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card/60 p-6 text-sm">
+            <div>
+              <dt class="text-muted">קילומטראז׳</dt>
+              <dd class="mt-1 text-silver">{formatKm(vehicle.km)}</dd>
+            </div>
+            <div>
+              <dt class="text-muted">דלק</dt>
+              <dd class="mt-1 text-silver">{vehicle.fuel}</dd>
+            </div>
+            <div>
+              <dt class="text-muted">גיר</dt>
+              <dd class="mt-1 text-silver">{vehicle.transmission}</dd>
+            </div>
+            <div>
+              <dt class="text-muted">צבע</dt>
+              <dd class="mt-1 text-silver">{vehicle.color}</dd>
+            </div>
+          </dl>
+
+          <a
+            href={whatsappUrl(message)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-8 inline-flex w-full items-center justify-center rounded-full bg-champagne py-4 text-sm font-medium text-black transition hover:bg-[#e0c08c] md:w-auto md:px-10"
+          >
+            אני מעוניין · WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </PageShell>
+</BaseLayout>

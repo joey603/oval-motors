@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { Hero } from "../components/home/Hero";
+import { site } from "../data/site";
+---
+
+<BaseLayout title={`${site.brandFull} · ${site.tagline}`}>
+  <Hero client:load />
+</BaseLayout>

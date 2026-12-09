@@ -1,10 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatKm, formatPrice } from "@/data/vehicles";
-import { asset } from "@/lib/asset";
+import { asset, withBase } from "@/lib/asset";
 import type { Vehicle } from "@/lib/types";
 
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
@@ -23,7 +21,6 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
 
     const io = new IntersectionObserver(
       ([entry]) => {
-        // Zoom once when shown, then keep zoomed
         if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
           setInView(true);
           io.disconnect();
@@ -36,19 +33,18 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   }, []);
 
   return (
-    <Link
+    <a
       ref={cardRef}
-      href={`/stock/${vehicle.id}`}
+      href={withBase(`/stock/${vehicle.id}/`)}
       className="card-glow overflow-hidden rounded-2xl border border-border bg-card transition duration-500"
     >
       <div className="relative aspect-[16/10] overflow-hidden sm:aspect-[16/9]">
-        <Image
+        <img
           src={asset(vehicle.images[0])}
           alt={`${vehicle.brand} ${vehicle.model}`}
-          fill
-          className="object-cover transition-transform duration-1000 ease-out will-change-transform"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out will-change-transform"
           style={{ transform: inView ? "scale(1.08)" : "scale(1)" }}
-          sizes="(max-width: 768px) 100vw, 50vw"
+          loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
         <div className="absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1 text-xs text-white backdrop-blur">
@@ -65,6 +61,6 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         </p>
         <p className="pt-1 text-lg text-champagne md:text-xl">{formatPrice(vehicle.price)}</p>
       </div>
-    </Link>
+    </a>
   );
 }

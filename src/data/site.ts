@@ -1,4 +1,5 @@
 import type { SiteConfig } from "@/lib/types";
+import { withBase } from "@/lib/asset";
 
 export const site: SiteConfig = {
   brand: "OVAL",
@@ -21,11 +22,11 @@ export const site: SiteConfig = {
 };
 
 export const navLinks = [
-  { href: "/", label: "ראשי" },
-  { href: "/about", label: "אודות" },
-  { href: "/stock", label: "המלאי" },
-  { href: "/sell", label: "מכירת רכב" },
-  { href: "/contact", label: "צור קשר" },
+  { href: withBase("/"), label: "ראשי" },
+  { href: withBase("/about/"), label: "אודות" },
+  { href: withBase("/stock/"), label: "המלאי" },
+  { href: withBase("/sell/"), label: "מכירת רכב" },
+  { href: withBase("/contact/"), label: "צור קשר" },
 ] as const;
 
 export function whatsappUrl(message: string) {

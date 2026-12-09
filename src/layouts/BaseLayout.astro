@@ -1,0 +1,40 @@
+---
+import Header from "../components/layout/Header";
+import Footer from "../components/layout/Footer.astro";
+import WhatsAppSticky from "../components/layout/WhatsAppSticky.astro";
+import { site } from "../data/site";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${site.brandFull} · ${site.tagline}`,
+  description = "OVAL MOTORS באשדוד — יבוא ושיווק רכבי יוקרה, ליווי אישי ומכירת רכב בשקיפות מלאה.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="he" dir="rtl" class="h-full antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={`${site.tagline} · אשדוד`} />
+    <meta property="og:locale" content="he_IL" />
+    <meta property="og:type" content="website" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.ico`} />
+  </head>
+  <body class="flex min-h-full flex-col bg-background text-foreground">
+    <Header client:load />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppSticky />
+  </body>
+</html>

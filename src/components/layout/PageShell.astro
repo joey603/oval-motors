@@ -1,0 +1,13 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className = "" } = Astro.props;
+---
+
+<div class={`section-stock relative min-h-screen overflow-hidden pt-28 ${className}`}>
+  <div class="section-stock-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="relative">
+    <slot />
+  </div>
+</div>

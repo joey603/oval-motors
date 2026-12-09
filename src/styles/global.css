@@ -1,4 +1,11 @@
 @import "tailwindcss";
+@import "@fontsource/heebo/400.css";
+@import "@fontsource/heebo/500.css";
+@import "@fontsource/heebo/600.css";
+@import "@fontsource/cormorant-garamond/400.css";
+@import "@fontsource/cormorant-garamond/500.css";
+@import "@fontsource/cormorant-garamond/600.css";
+@import "@fontsource/cormorant-garamond/700.css";
 
 :root {
   --background: #070707;
@@ -10,6 +17,8 @@
   --border: rgba(200, 194, 182, 0.18);
   --glow: rgba(212, 175, 122, 0.22);
   --surface-light: #f3efe6;
+  --font-heebo: "Heebo", system-ui, sans-serif;
+  --font-cormorant: "Cormorant Garamond", Georgia, serif;
 }
 
 @theme inline {
@@ -58,7 +67,6 @@ body {
     linear-gradient(180deg, rgba(7, 7, 7, 0.35) 0%, rgba(7, 7, 7, 0.75) 55%, #070707 100%);
 }
 
-/* Light neon blue / red veil — keep showroom dark & readable */
 .hero-gradient-neon {
   background:
     radial-gradient(ellipse 45% 40% at 12% 50%, rgba(60, 120, 255, 0.14), transparent 65%),
@@ -66,7 +74,6 @@ body {
     linear-gradient(180deg, rgba(3, 4, 10, 0.25) 0%, rgba(4, 4, 8, 0.45) 50%, #070707 100%);
 }
 
-/* Full-bleed hero end CTAs — tinted glass panels */
 .hero-end-cta {
   background: linear-gradient(
     90deg,
@@ -111,7 +118,6 @@ body {
   box-shadow: 0 0 0 1px rgba(212, 175, 122, 0.35), 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
-/* Same ambient as home «המלאי הנבחר» */
 .section-stock {
   background: #0a0a0a;
   color: var(--foreground);
@@ -123,21 +129,4 @@ body {
     radial-gradient(ellipse 40% 30% at 50% 0%, rgba(184, 146, 90, 0.05), transparent 55%),
     radial-gradient(ellipse 35% 28% at 70% 100%, rgba(40, 90, 220, 0.06), transparent 50%),
     radial-gradient(ellipse 30% 25% at 25% 95%, rgba(200, 35, 60, 0.05), transparent 50%);
-}
-
-/* Light band — flips text/card tokens for children */
-.section-light {
-  --background: #fffdf8;
-  --foreground: #1c1917;
-  --muted: #6f6a62;
-  --silver: #3f3a34;
-  --card: #ffffff;
-  --border: rgba(28, 25, 23, 0.1);
-  --champagne: #9a7340;
-  background: var(--surface-light);
-  color: var(--foreground);
-}
-
-.section-light .card-glow:hover {
-  box-shadow: 0 0 0 1px rgba(154, 115, 64, 0.35), 0 20px 40px rgba(28, 25, 23, 0.08);
 }

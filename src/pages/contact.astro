@@ -1,0 +1,94 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageShell from "../components/layout/PageShell.astro";
+import OvalLogo from "../components/brand/OvalLogo.astro";
+import { site, whatsappUrl } from "../data/site";
+
+const mapsQuery = encodeURIComponent(`${site.address} ${site.city}`);
+---
+
+<BaseLayout title={`צור קשר · ${site.brandFull}`}>
+  <PageShell>
+    <div class="mx-auto max-w-7xl px-5 pb-24 md:px-8">
+      <p class="mb-3 text-xs tracking-[0.3em] text-champagne uppercase">צור קשר</p>
+      <h1 class="font-display mb-12 text-5xl tracking-wide text-foreground md:text-6xl">
+        בואו נדבר
+      </h1>
+
+      <div class="grid gap-8 lg:grid-cols-2">
+        <div class="space-y-6 rounded-3xl border border-border bg-card/70 p-8 md:p-10">
+          <div>
+            <h2 class="text-sm text-muted">איש קשר</h2>
+            <p class="mt-2 text-2xl font-medium text-foreground">{site.contactName}</p>
+          </div>
+          <div>
+            <h2 class="text-sm text-muted">טלפון</h2>
+            <a
+              href={`tel:${site.phone}`}
+              class="mt-2 block text-xl text-champagne hover:underline"
+              dir="ltr"
+            >
+              {site.phoneDisplay}
+            </a>
+          </div>
+          <div>
+            <h2 class="text-sm text-muted">כתובת</h2>
+            <p class="mt-2 text-xl text-silver">
+              {site.address}, {site.city}
+            </p>
+          </div>
+          <div>
+            <h2 class="mb-3 text-sm text-muted">שעות פעילות</h2>
+            <ul class="space-y-2">
+              {
+                site.hours.map((h) => (
+                  <li class="flex justify-between gap-4 text-silver">
+                    <span>{h.day}</span>
+                    <span class="text-muted">{h.time}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-4">
+            <a
+              href={whatsappUrl("שלום, אשמח ליצור קשר")}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-full bg-champagne px-6 py-3 text-sm font-medium text-black"
+            >
+              WhatsApp
+            </a>
+            <a
+              href={`https://waze.com/ul?q=${mapsQuery}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-full border border-border px-6 py-3 text-sm text-silver"
+            >
+              Waze
+            </a>
+            <a
+              href={site.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-full border border-border px-6 py-3 text-sm text-silver"
+            >
+              Facebook
+            </a>
+          </div>
+        </div>
+
+        <div class="relative min-h-[360px] overflow-hidden rounded-3xl border border-border bg-card">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(212,175,122,0.18),transparent_50%)]"
+          ></div>
+          <div class="relative flex h-full min-h-[360px] flex-col items-center justify-center p-8 text-center">
+            <OvalLogo size="lg" showTagline={true} />
+            <p class="mt-8 max-w-sm text-sm leading-7 text-muted">
+              מוזמנים להגיע לאגוז 25 באשדוד — או לכתוב קודם בוואטסאפ ונקבע פגישה.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </PageShell>
+</BaseLayout>
